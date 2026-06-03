@@ -1,0 +1,76 @@
+import { Router } from "express";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken"
+import { prisma } from "@repo/database";
+import { registerSchema, loginSchema } from "@repo/shared";
+
+const router = Router();
+const JWT_SECRET = process.env.JWT_SECRET || "dev-secret";
+
+router.post("/register", async (req, res) => {
+    try {
+        const result = registerSchema.safeParse(req.body);
+        if (!result.success) {
+            res.status(400).json({ error: result.error.format() });
+            return;
+        }
+        const { name, email, password } = result.data;
+
+        const existing = await prisma.user.findUnique({ where: { email }});
+        if (existing) {
+            res.status(409).json({error: "Email já cadastrado"});
+            return;
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const user = await prisma.user.create({
+            data: { name, email, password: hashedPassword ,},
+            select: { id: true, name: true, email: true },
+        });
+
+        res.status(201).json(user)
+    } catch (error) {
+        console.error("[ERROR] register:", error);
+        res.status(500).json({error: "Internal Server Error"});
+    }
+})
+
+router.post("/login", async (req, res) => {
+    try {
+        const result = loginSchema.safeParse(req.body);
+        if (!result.success) {
+            res.status(400).json({ error: result.error.format() });
+            return;
+        }
+        const { email, password } = result.data;
+
+        const user = await prisma.user.findUnique({ where: {email} });
+        if (!user) {
+            res.status(401).json({ error: "Credenciais Inválidas" });
+            return;
+        }
+
+        const valid = await bcrypt.compare(password, user.password);
+        if (!valid) {
+            res.status(401).json({ error: "Credenciais inválidas" });
+            return;
+        }
+
+        const token = jwt.sign(
+            { userId: user.id, role: user.role},
+            JWT_SECRET,
+            { expiresIn: "7d" },
+        );
+
+        res.json({
+            token,
+            user: { id: user.id, name: user.name, email: user.email, role: user.role },
+        });
+    } catch (error) {
+        console.error("[ERROR]: login:", error);
+        res.status(500).json({ error: "Internal Server Error"})
+    }
+})
+
+export { router as authRouter };  
