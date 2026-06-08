@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken"
 import { prisma } from "@repo/database";
 import { registerSchema, loginSchema } from "@repo/shared";
+import { authMiddleware } from "../middleware/auth.js";
 
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET || "dev-secret";
@@ -73,4 +74,22 @@ router.post("/login", async (req, res) => {
     }
 })
 
-export { router as authRouter };  
+router.get("/me", authMiddleware, async (req, res) => {
+    try {
+        const userId = (req as any).userId;
+        const user = await prisma.user.findUnique({
+            where: { id: userId },
+            select: { id: true, name: true, email: true, role: true },
+        });
+        if (!user) {
+            res.status(404).json({ error: "Usuário não encontrado" });
+            return;
+        }
+        res.json(user);
+    } catch (error) {
+        console.error("[ERROR] me:", error);
+        res.status(500).json({ error: "Internal Server Error" });
+    }
+});
+
+export { router as authRouter };

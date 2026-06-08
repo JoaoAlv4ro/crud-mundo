@@ -11,9 +11,12 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction) 
     }
 
     try {
-        const token = header.replace("Bearer", "");
-        const payload = jwt.verify(token, JWT_SECRET) as { userId: string, role: string };
+        const token = header.replace("Bearer ", "");
+        const payload = jwt.verify(token, JWT_SECRET) as { userId: string; role: string };
+        (req as any).userId = payload.userId;
+        next();
     } catch {
         res.status(401).json({ error: "Token inválido" });
+        return;
     }
 }
