@@ -48,13 +48,13 @@ router.post("/login", async (req, res) => {
 
         const user = await prisma.user.findUnique({ where: {email} });
         if (!user) {
-            res.status(401).json({ error: "Credenciais Inválidas" });
+            res.status(401).json({ error: "Email não cadastrado" });
             return;
         }
 
         const valid = await bcrypt.compare(password, user.password);
         if (!valid) {
-            res.status(401).json({ error: "Credenciais inválidas" });
+            res.status(401).json({ error: "Email ou senha inválidos" });
             return;
         }
 
