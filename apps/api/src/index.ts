@@ -4,6 +4,10 @@ import { fileURLToPath } from "url";
 import cors from "cors";
 import express from "express";
 import { authRouter } from "./routes/auth.js";
+import { continentsRouter } from "./routes/continents/index.js";
+import { countriesRouter } from "./routes/countries/index.js";
+import { citiesRouter } from "./routes/cities/index.js";
+import { externalRouter } from "./routes/external/index.js";
 import { logger } from "./lib/logger.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -25,6 +29,10 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/continents", continentsRouter);
+app.use("/api/countries", countriesRouter);
+app.use("/api/cities", citiesRouter);
+app.use("/api/external", externalRouter);
 
 app.listen(port, () => {
   logger.info(`Server running on http://localhost:${port}`);
