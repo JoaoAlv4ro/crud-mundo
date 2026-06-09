@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { LogOut, User, Mail, Shield, Loader2 } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { Card } from "@repo/ui/card";
+import { Dialog } from "@repo/ui/dialog";
 import { apiFetch } from "@/lib/api";
 import { removeToken } from "@/lib/auth";
 
@@ -18,6 +19,7 @@ type User = {
 export default function DashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
 
   useEffect(() => {
     apiFetch("/api/auth/me").then((data) => {
@@ -32,6 +34,12 @@ export default function DashboardPage() {
   }, [router]);
 
   function handleLogout() {
+    removeToken();
+    router.push("/login");
+  }
+
+  function confirmLogout() {
+    setShowLogoutDialog(false);
     removeToken();
     router.push("/login");
   }
@@ -83,12 +91,32 @@ export default function DashboardPage() {
           <Button
             variant="danger"
             className="w-full"
-            onClick={handleLogout}
+            onClick={() => setShowLogoutDialog(true)}
           >
             <LogOut size={18} />
             Sair
           </Button>
         </div>
+
+        <Dialog
+          open={showLogoutDialog}
+          onOpenChange={setShowLogoutDialog}
+          title="Sair da conta"
+          description="Tem certeza que deseja sair? Você precisará fazer login novamente."
+        >
+          <div className="flex justify-end gap-3">
+            <Button
+              variant="outline"
+              onClick={() => setShowLogoutDialog(false)}
+            >
+              Cancelar
+            </Button>
+            <Button variant="danger" onClick={confirmLogout}>
+              <LogOut size={18} />
+              Sair
+            </Button>
+          </div>
+        </Dialog>
       </Card>
     </div>
   );
