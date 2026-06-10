@@ -9,6 +9,7 @@ router.get("/", async (_req, res) => {
   try {
     const continents = await prisma.continent.findMany({
       orderBy: { name: "asc" },
+      include: { _count: { select: { countries: true } } },
     });
     res.json(continents);
   } catch (error) {

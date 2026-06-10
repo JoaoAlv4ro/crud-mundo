@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import Link from "next/link";
-import { Plus, Pencil, Trash2, Loader2, Globe } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Plus, Loader2, Globe, MoreHorizontal, Pencil, Trash2, ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Button } from "@repo/ui/button";
 import { Card } from "@repo/ui/card";
 import { Input } from "@repo/ui/input";
@@ -18,6 +19,7 @@ type Continent = {
 };
 
 export default function ContinentsPage() {
+  const router = useRouter();
   const [continents, setContinents] = useState<Continent[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -86,10 +88,7 @@ export default function ContinentsPage() {
       load();
       return;
     }
-    if (res?.error) {
-      toast.error(res.error);
-      return;
-    }
+    if (res?.error) { toast.error(res.error); return; }
   }
 
   if (loading) {
@@ -121,21 +120,54 @@ export default function ContinentsPage() {
           {continents.map((c) => (
             <Card key={c.id}>
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-gray-900">{c.name}</p>
+                <button
+                  onClick={() => router.push(`/countries?continentId=${c.id}`)}
+                  className="group min-w-0 flex-1 text-left"
+                >
+                  <p className="flex items-center gap-1 truncate font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
+                    {c.name}
+                    <ArrowUpRight size={14} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </p>
                   <p className="mt-0.5 line-clamp-2 text-sm text-gray-500">{c.description}</p>
                   <p className="mt-2 text-xs text-gray-400">
                     {c._count?.countries ?? 0} país(es)
                   </p>
-                </div>
-                <div className="flex shrink-0 gap-1">
-                  <Button variant="ghost" size="sm" onClick={() => openEdit(c)}>
-                    <Pencil size={15} />
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(c)}>
-                    <Trash2 size={15} className="text-red-500" />
-                  </Button>
-                </div>
+                </button>
+
+                <DropdownMenu.Root>
+                  <DropdownMenu.Trigger asChild>
+                    <button className="cursor-pointer rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
+                      <MoreHorizontal size={18} />
+                    </button>
+                  </DropdownMenu.Trigger>
+
+                  <DropdownMenu.Portal>
+                    <DropdownMenu.Content
+                      align="end"
+                      sideOffset={4}
+                      className="z-50 w-40 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg"
+                    >
+                      <DropdownMenu.Item asChild>
+                        <button
+                          onClick={() => openEdit(c)}
+                          className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                        >
+                          <Pencil size={15} />
+                          Editar
+                        </button>
+                      </DropdownMenu.Item>
+                      <DropdownMenu.Item asChild>
+                        <button
+                          onClick={() => setDeleteTarget(c)}
+                          className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                        >
+                          <Trash2 size={15} />
+                          Excluir
+                        </button>
+                      </DropdownMenu.Item>
+                    </DropdownMenu.Content>
+                  </DropdownMenu.Portal>
+                </DropdownMenu.Root>
               </div>
             </Card>
           ))}

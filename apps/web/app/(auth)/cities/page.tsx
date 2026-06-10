@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { Plus, Pencil, Trash2, Loader2, Building2, CloudSun, Thermometer } from "lucide-react";
+import { Plus, Loader2, Building2, CloudSun, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Button } from "@repo/ui/button";
 import { Card } from "@repo/ui/card";
 import { Input } from "@repo/ui/input";
@@ -23,15 +24,9 @@ type City = {
 };
 
 async function fetchWeather(lat: number, lon: number): Promise<Weather> {
-  const res = await apiFetch(`/api/external/weather?lat=${lat}&lon=${lon}`, {
-    skipAuthRedirect: true,
-  });
+  const res = await apiFetch(`/api/external/weather?lat=${lat}&lon=${lon}`, { skipAuthRedirect: true });
   if (res?.main && res?.weather?.[0]) {
-    return {
-      temp: res.main.temp,
-      icon: res.weather[0].icon,
-      description: res.weather[0].description,
-    };
+    return { temp: res.main.temp, icon: res.weather[0].icon, description: res.weather[0].description };
   }
   return null;
 }
@@ -53,6 +48,7 @@ export default function CitiesPage() {
   const [formPopulation, setFormPopulation] = useState("");
   const [formLat, setFormLat] = useState("");
   const [formLon, setFormLon] = useState("");
+  const [formContinent, setFormContinent] = useState("");
   const [formCountryId, setFormCountryId] = useState("");
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -68,11 +64,18 @@ export default function CitiesPage() {
 
   useEffect(() => {
     if (continentFilter === "all") { setCountries([]); setCountryFilter("all"); return; }
-    apiFetch(`/api/countries?continentId=${continentFilter}&limit=100`).then((res) => {
+    apiFetch(`/api/countries?continentId=${continentFilter}&limit=200`).then((res) => {
       setCountries(res?.data ?? []);
       setCountryFilter("all");
     });
   }, [continentFilter]);
+
+  useEffect(() => {
+    if (!formContinent) { setCountries([]); setFormCountryId(""); return; }
+    apiFetch(`/api/countries?continentId=${formContinent}&limit=200`).then((res) => {
+      setCountries(res?.data ?? []);
+    });
+  }, [formContinent]);
 
   const continentItems: SelectItem[] = [
     { value: "all", label: "Todos os continentes" },
@@ -111,7 +114,7 @@ export default function CitiesPage() {
   function openCreate() {
     setEditingId(null);
     setFormName(""); setFormPopulation(""); setFormLat(""); setFormLon("");
-    setFormCountryId(countryFilter !== "all" ? countryFilter : "");
+    setFormContinent(""); setFormCountryId(""); setCountries([]);
     setFormError(""); setFormOpen(true);
   }
 
@@ -121,6 +124,7 @@ export default function CitiesPage() {
     setFormPopulation(String(c.population));
     setFormLat(String(c.latitude));
     setFormLon(String(c.longitude));
+    setFormContinent(c.country.continent.id);
     setFormCountryId(c.countryId);
     setFormError("");
     setFormOpen(true);
@@ -189,21 +193,10 @@ export default function CitiesPage() {
 
       <div className="flex flex-wrap items-end gap-4">
         <div className="w-56">
-          <Select
-            label="Filtrar por continente"
-            value={continentFilter}
-            onValueChange={(v) => { setContinentFilter(v); setPage(1); }}
-            items={continentItems}
-          />
+          <Select label="Filtrar por continente" value={continentFilter} onValueChange={(v) => { setContinentFilter(v); setPage(1); }} items={continentItems} />
         </div>
         <div className="w-56">
-          <Select
-            label="Filtrar por país"
-            value={countryFilter}
-            onValueChange={(v) => { setCountryFilter(v); setPage(1); }}
-            items={countryItems}
-            disabled={continentFilter === "all"}
-          />
+          <Select label="Filtrar por país" value={countryFilter} onValueChange={(v) => { setCountryFilter(v); setPage(1); }} items={countryItems} disabled={continentFilter === "all"} />
         </div>
         <p className="text-sm text-gray-500">{total} cidade(s)</p>
       </div>
@@ -224,39 +217,46 @@ export default function CitiesPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <p className="truncate font-semibold text-gray-900">{c.name}</p>
-                    <span className="shrink-0 rounded bg-blue-50 px-2 py-0.5 text-xs text-blue-600">
-                      {c.country.name}
-                    </span>
+                    <span className="shrink-0 rounded bg-blue-50 px-2 py-0.5 text-xs text-blue-600">{c.country.name}</span>
                   </div>
                   <div className="mt-1 space-y-0.5 text-sm text-gray-500">
                     <p>Pop: {c.population.toLocaleString()}</p>
                     <p>Lat: {c.latitude} | Lon: {c.longitude}</p>
                   </div>
                 </div>
-                <div className="flex shrink-0 gap-1">
-                  <Button variant="ghost" size="sm" onClick={() => openEdit(c)}>
-                    <Pencil size={15} />
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(c)}>
-                    <Trash2 size={15} className="text-red-500" />
-                  </Button>
-                </div>
+
+                <DropdownMenu.Root>
+                  <DropdownMenu.Trigger asChild>
+                    <button className="cursor-pointer rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
+                      <MoreHorizontal size={18} />
+                    </button>
+                  </DropdownMenu.Trigger>
+
+                  <DropdownMenu.Portal>
+                    <DropdownMenu.Content align="end" sideOffset={4} className="z-50 w-40 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg">
+                      <DropdownMenu.Item asChild>
+                        <button onClick={() => openEdit(c)} className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+                          <Pencil size={15} />
+                          Editar
+                        </button>
+                      </DropdownMenu.Item>
+                      <DropdownMenu.Item asChild>
+                        <button onClick={() => setDeleteTarget(c)} className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
+                          <Trash2 size={15} />
+                          Excluir
+                        </button>
+                      </DropdownMenu.Item>
+                    </DropdownMenu.Content>
+                  </DropdownMenu.Portal>
+                </DropdownMenu.Root>
               </div>
 
               {c.weather ? (
                 <div className="mt-3 flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-sm">
-                  <img
-                    src={`https://openweathermap.org/img/wn/${c.weather.icon}.png`}
-                    alt=""
-                    className="size-8"
-                  />
+                  <img src={`https://openweathermap.org/img/wn/${c.weather.icon}.png`} alt="" className="size-8" />
                   <div>
-                    <p className="font-medium text-blue-700">
-                      {Math.round(c.weather.temp)}°C
-                    </p>
-                    <p className="text-xs text-blue-500 capitalize">
-                      {c.weather.description}
-                    </p>
+                    <p className="font-medium text-blue-700">{Math.round(c.weather.temp)}°C</p>
+                    <p className="text-xs text-blue-500 capitalize">{c.weather.description}</p>
                   </div>
                 </div>
               ) : (
@@ -272,13 +272,9 @@ export default function CitiesPage() {
 
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-2">
-          <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-            Anterior
-          </Button>
+          <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Anterior</Button>
           <span className="text-sm text-gray-500">Página {page} de {totalPages}</span>
-          <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
-            Próxima
-          </Button>
+          <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>Próxima</Button>
         </div>
       )}
 
@@ -286,7 +282,7 @@ export default function CitiesPage() {
         open={formOpen}
         onOpenChange={setFormOpen}
         title={editingId ? "Editar cidade" : "Nova cidade"}
-        description="Preencha os dados da cidade. Latitude e longitude são usadas para buscar o clima."
+        description="Preencha os dados. Selecione um continente para carregar os países."
       >
         <div className="space-y-4">
           <Input label="Nome" placeholder="Ex: São Paulo" value={formName} onChange={(e) => setFormName(e.target.value)} />
@@ -294,10 +290,19 @@ export default function CitiesPage() {
           <Input label="Latitude" type="number" step="any" placeholder="-23.5505" value={formLat} onChange={(e) => setFormLat(e.target.value)} />
           <Input label="Longitude" type="number" step="any" placeholder="-46.6333" value={formLon} onChange={(e) => setFormLon(e.target.value)} />
           <Select
+            label="Continente"
+            value={formContinent}
+            onValueChange={(v) => { setFormContinent(v); setFormCountryId(""); }}
+            items={continents.map((c) => ({ value: c.id, label: c.name }))}
+            placeholder="Selecione o continente"
+          />
+          <Select
             label="País"
             value={formCountryId}
             onValueChange={setFormCountryId}
             items={countries.map((c) => ({ value: c.id, label: c.name }))}
+            placeholder={formContinent ? "Selecione o país" : "Selecione um continente primeiro"}
+            disabled={!formContinent}
           />
           {formError && <p className="text-sm text-red-500">{formError}</p>}
           <div className="flex justify-end gap-3">
