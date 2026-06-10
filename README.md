@@ -1,6 +1,9 @@
 # crud-mundo
 
-Aplicação web full-stack para gerenciamento de dados geográficos (continentes, países e cidades), desenvolvida como projeto da disciplina Programação Web.
+Aplicação web full-stack para gerenciamento de dados geográficos (continentes, países e cidades).
+
+## Vídeo de Demonstração
+[![Vídeo Demo](https://img.youtube.com/vi/J42hbUBuZek/0.jpg)](https://youtu.be/J42hbUBuZek)
 
 ## Stack
 
