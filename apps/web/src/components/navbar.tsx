@@ -55,7 +55,7 @@ export function Navbar() {
         {user ? (
           <DropdownMenu.Root open={open} onOpenChange={setOpen}>
             <DropdownMenu.Trigger asChild>
-              <button className="flex size-9 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-600 hover:bg-blue-200 transition-colors focus:outline-none">
+              <button className="cursor-pointer flex size-9 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-600 hover:bg-blue-200 transition-colors focus:outline-none">
                 {getInitials(user.name)}
               </button>
             </DropdownMenu.Trigger>
@@ -96,7 +96,7 @@ export function Navbar() {
                 <DropdownMenu.Item asChild>
                   <button
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                    className="cursor-pointer flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
                   >
                     <LogOut size={16} />
                     Sair
