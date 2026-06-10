@@ -52,7 +52,7 @@ model City {
   latitude   Float
   longitude  Float
   countryId  String
-  country    Country @relation(fields: [countryId], references: [id])
+  country    Country @relation(fields: [countryId], references: [id], onDelete: Cascade)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 

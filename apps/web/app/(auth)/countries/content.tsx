@@ -160,7 +160,13 @@ export default function CountriesContent() {
     setDeleting(true);
     const res = await apiFetch(`/api/countries/${deleteTarget.id}`, { method: "DELETE" });
     setDeleting(false);
-    if (res === undefined || res?.success) { setDeleteTarget(null); toast.success("País excluído"); load(); return; }
+    if (res?.success) {
+      setDeleteTarget(null);
+      const msg = res.deletedCities > 0 ? `País excluído junto com ${res.deletedCities} cidade(s)` : "País excluído";
+      toast.success(msg);
+      load();
+      return;
+    }
     if (res?.error) { toast.error(res.error); return; }
   }
 

@@ -55,6 +55,9 @@ User (avulso)
 Continent (1) ──── (N) Country (1) ──── (N) City
 ```
 
+- Excluir um **país** remove em cascata todas as suas **cidades**
+- Excluir um **continente** é bloqueado se houver países vinculados
+
 ## Seed
 
 O seed (`packages/database/src/seed.ts`) é idempotente:

@@ -141,15 +141,9 @@ router.delete("/:id", async (req, res) => {
     const cityCount = await prisma.city.count({
       where: { countryId: req.params.id },
     });
-    if (cityCount > 0) {
-      res.status(409).json({
-        error: `Não é possível excluir: existem ${cityCount} cidade(s) vinculada(s) a este país`,
-      });
-      return;
-    }
 
     await prisma.country.delete({ where: { id: req.params.id } });
-    res.status(204).end();
+    res.json({ success: true, deletedCities: cityCount });
   } catch (error) {
     logger.error({ error }, "delete country");
     res.status(500).json({ error: "Internal Server Error" });

@@ -95,7 +95,12 @@ Update country. Body can be partial.
 
 ### `DELETE /api/countries/:id`
 
-Delete country. Fails with `409` if it has linked cities.
+Delete country. Remove também todas as cidades vinculadas (cascade).
+
+**Response `200`**
+```json
+{ "success": true, "deletedCities": 3 }
+```
 
 ---
 
