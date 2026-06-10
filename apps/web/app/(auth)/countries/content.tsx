@@ -38,7 +38,6 @@ export default function CountriesContent() {
   const [formLanguage, setFormLanguage] = useState("");
   const [formCurrency, setFormCurrency] = useState("");
   const [formContinentId, setFormContinentId] = useState("");
-  const [formApiName, setFormApiName] = useState("");
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -75,7 +74,7 @@ export default function CountriesContent() {
 
   function openCreate() {
     setEditingId(null);
-    setFormName(""); setFormApiName(""); setFormPopulation(""); setFormLanguage("");
+    setFormName(""); setFormPopulation(""); setFormLanguage("");
     setFormCurrency(""); setFormContinentId(continentFilter !== "all" ? continentFilter : "");
     setFormError(""); setFormOpen(true);
   }
@@ -92,23 +91,23 @@ export default function CountriesContent() {
   }
 
   async function handleImport() {
-    const searchName = formApiName.trim() || formName.trim();
-    if (!searchName) {
-      setFormError("Digite o nome do país ou o nome em inglês");
+    if (!formName.trim()) {
+      setFormError("Digite o nome do país");
       return;
     }
     setImporting(true);
     setFormError("");
 
+    const searchName = formName.trim();
     const res = await apiFetch(`/api/external/countries/${encodeURIComponent(searchName)}`, { skipAuthRedirect: true });
     setImporting(false);
 
     if (!res || res.error) {
-      setFormError(`"${searchName}" não encontrado. O nome em inglês é obrigatório para a busca (ex: Brazil, Germany).`);
+      setFormError(`"${searchName}" não encontrado. Tente em inglês (ex: Brazil, Germany).`);
       return;
     }
     const data = Array.isArray(res) ? res[0] : res;
-    setFormName(data.name?.common || name);
+    setFormName(data.name?.common || searchName);
     if (data.population) setFormPopulation(String(data.population));
     if (data.languages) setFormLanguage(Object.values(data.languages as Record<string, string>).join(", "));
     if (data.currencies) {
@@ -255,10 +254,9 @@ export default function CountriesContent() {
         description="Preencha os dados ou clique em Importar para buscar da API REST Countries."
       >
         <div className="space-y-4">
-          <Input label="Nome" placeholder="Ex: Brasil" value={formName} onChange={(e) => setFormName(e.target.value)} />
           <div className="flex gap-2">
             <div className="flex-1">
-              <Input label="Nome em inglês (para API)" placeholder="Ex: Brazil" value={formApiName} onChange={(e) => setFormApiName(e.target.value)} />
+              <Input label="Nome" placeholder="Ex: Brazil (use inglês para importar)" value={formName} onChange={(e) => setFormName(e.target.value)} />
             </div>
             <div className="pt-5">
               <Button variant="outline" onClick={handleImport} disabled={importing} className="h-[38px]">
