@@ -13,6 +13,7 @@ export const createCountrySchema = z.object({
   officialLanguage: z.string().min(1, "Idioma oficial é obrigatório"),
   currency: z.string().min(1, "Moeda é obrigatória"),
   continentId: z.string().min(1, "Continente é obrigatório"),
+  flag: z.string().optional(),
 });
 
 export const updateCountrySchema = createCountrySchema.partial();

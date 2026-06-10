@@ -37,6 +37,7 @@ model Country {
   population       Int
   officialLanguage String
   currency         String
+  flag             String?
   continentId      String
   continent        Continent @relation(fields: [continentId], references: [id])
   createdAt        DateTime @default(now())

@@ -13,14 +13,14 @@ import { Dialog } from "@repo/ui/dialog";
 import { apiFetch } from "@/lib/api";
 
 type Continent = { id: string; name: string };
-type Country = { id: string; name: string };
+type Country = { id: string; name: string; flag?: string };
 type Weather = { temp: number; icon: string; description: string } | { error: string } | null;
 
 type City = {
   id: string; name: string; population: number;
   latitude: number; longitude: number;
   countryId: string;
-  country: { id: string; name: string; continent: { id: string; name: string } };
+  country: { id: string; name: string; flag?: string; continent: { id: string; name: string } };
   weather?: Weather;
 };
 
@@ -220,7 +220,10 @@ export default function CitiesContent() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <p className="truncate font-semibold text-gray-900">{c.name}</p>
-                    <span className="shrink-0 rounded bg-blue-50 px-2 py-0.5 text-xs text-blue-600">{c.country.name}</span>
+                    <span className="shrink-0 flex items-center gap-1 rounded bg-blue-50 px-2 py-0.5 text-xs text-blue-600">
+                      {c.country.flag && <img src={c.country.flag} alt="" className="h-3 w-4 rounded-sm object-cover" />}
+                      {c.country.name}
+                    </span>
                   </div>
                   <div className="mt-1 space-y-0.5 text-sm text-gray-500">
                     <p>Pop: {c.population.toLocaleString()}</p>

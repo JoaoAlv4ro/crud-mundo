@@ -24,7 +24,7 @@ router.get("/", async (req, res) => {
         where,
         include: {
           country: {
-            select: { id: true, name: true, continent: { select: { id: true, name: true } } },
+            select: { id: true, name: true, flag: true, continent: { select: { id: true, name: true } } },
           },
         },
         orderBy: { name: "asc" },

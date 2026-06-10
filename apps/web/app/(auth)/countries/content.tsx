@@ -16,6 +16,7 @@ type Continent = { id: string; name: string };
 type Country = {
   id: string; name: string; population: number;
   officialLanguage: string; currency: string;
+  flag?: string;
   continentId: string;
   continent: { id: string; name: string };
   _count?: { cities: number };
@@ -39,6 +40,7 @@ export default function CountriesContent() {
   const [formLanguage, setFormLanguage] = useState("");
   const [formCurrency, setFormCurrency] = useState("");
   const [formContinentId, setFormContinentId] = useState("");
+  const [formFlag, setFormFlag] = useState("");
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -77,7 +79,7 @@ export default function CountriesContent() {
     setEditingId(null);
     setFormName(""); setFormPopulation(""); setFormLanguage("");
     setFormCurrency(""); setFormContinentId(continentFilter !== "all" ? continentFilter : "");
-    setFormError(""); setFormOpen(true);
+    setFormFlag(""); setFormError(""); setFormOpen(true);
   }
 
   function openEdit(c: Country) {
@@ -87,6 +89,7 @@ export default function CountriesContent() {
     setFormLanguage(c.officialLanguage);
     setFormCurrency(c.currency);
     setFormContinentId(c.continentId);
+    setFormFlag(c.flag || "");
     setFormError("");
     setFormOpen(true);
   }
@@ -117,6 +120,7 @@ export default function CountriesContent() {
           .map((c: any) => `${c.name} (${c.symbol})`).join(", ")
       );
     }
+    if (data.flags?.png) setFormFlag(data.flags.png);
     toast.success("Dados importados da API");
   }
 
@@ -129,13 +133,14 @@ export default function CountriesContent() {
     const pop = parseInt(formPopulation);
     if (isNaN(pop) || pop < 0) { setFormError("População inválida"); return; }
     setSaving(true);
-    const body = {
+    const body: Record<string, any> = {
       name: formName.trim(),
       population: pop,
       officialLanguage: formLanguage.trim() || "Não informado",
       currency: formCurrency.trim() || "Não informada",
       continentId: formContinentId,
     };
+    if (formFlag.trim()) body.flag = formFlag.trim();
     const res = editingId
       ? await apiFetch(`/api/countries/${editingId}`, { method: "PUT", body: JSON.stringify(body) })
       : await apiFetch("/api/countries", { method: "POST", body: JSON.stringify(body) });

@@ -11,40 +11,40 @@ const continents = [
   { name: "Antártida", description: "Antártida é o continente mais frio, mais seco e mais ventoso da Terra." },
 ];
 
-const countriesByContinent: Record<string, { name: string; population: number; officialLanguage: string; currency: string }[]> = {
+const countriesByContinent: Record<string, { name: string; population: number; officialLanguage: string; currency: string; flag?: string }[]> = {
   "América do Sul": [
-    { name: "Brasil", population: 214000000, officialLanguage: "Português", currency: "Real (BRL)" },
-    { name: "Argentina", population: 45800000, officialLanguage: "Espanhol", currency: "Peso (ARS)" },
-    { name: "Chile", population: 19600000, officialLanguage: "Espanhol", currency: "Peso (CLP)" },
-    { name: "Colômbia", population: 52000000, officialLanguage: "Espanhol", currency: "Peso (COP)" },
-    { name: "Peru", population: 34000000, officialLanguage: "Espanhol", currency: "Sol (PEN)" },
+    { name: "Brasil", population: 214000000, officialLanguage: "Português", currency: "Real (BRL)", flag: "https://flagcdn.com/br.svg" },
+    { name: "Argentina", population: 45800000, officialLanguage: "Espanhol", currency: "Peso (ARS)", flag: "https://flagcdn.com/ar.svg" },
+    { name: "Chile", population: 19600000, officialLanguage: "Espanhol", currency: "Peso (CLP)", flag: "https://flagcdn.com/cl.svg" },
+    { name: "Colômbia", population: 52000000, officialLanguage: "Espanhol", currency: "Peso (COP)", flag: "https://flagcdn.com/co.svg" },
+    { name: "Peru", population: 34000000, officialLanguage: "Espanhol", currency: "Sol (PEN)", flag: "https://flagcdn.com/pe.svg" },
   ],
   "América do Norte": [
-    { name: "Estados Unidos", population: 331000000, officialLanguage: "Inglês", currency: "Dólar (USD)" },
-    { name: "Canadá", population: 38000000, officialLanguage: "Inglês, Francês", currency: "Dólar (CAD)" },
-    { name: "México", population: 128000000, officialLanguage: "Espanhol", currency: "Peso (MXN)" },
+    { name: "Estados Unidos", population: 331000000, officialLanguage: "Inglês", currency: "Dólar (USD)", flag: "https://flagcdn.com/us.svg" },
+    { name: "Canadá", population: 38000000, officialLanguage: "Inglês, Francês", currency: "Dólar (CAD)", flag: "https://flagcdn.com/ca.svg" },
+    { name: "México", population: 128000000, officialLanguage: "Espanhol", currency: "Peso (MXN)", flag: "https://flagcdn.com/mx.svg" },
   ],
   Europa: [
-    { name: "Alemanha", population: 83000000, officialLanguage: "Alemão", currency: "Euro (EUR)" },
-    { name: "França", population: 67000000, officialLanguage: "Francês", currency: "Euro (EUR)" },
-    { name: "Reino Unido", population: 67000000, officialLanguage: "Inglês", currency: "Libra (GBP)" },
-    { name: "Itália", population: 59000000, officialLanguage: "Italiano", currency: "Euro (EUR)" },
-    { name: "Espanha", population: 47000000, officialLanguage: "Espanhol", currency: "Euro (EUR)" },
+    { name: "Alemanha", population: 83000000, officialLanguage: "Alemão", currency: "Euro (EUR)", flag: "https://flagcdn.com/de.svg" },
+    { name: "França", population: 67000000, officialLanguage: "Francês", currency: "Euro (EUR)", flag: "https://flagcdn.com/fr.svg" },
+    { name: "Reino Unido", population: 67000000, officialLanguage: "Inglês", currency: "Libra (GBP)", flag: "https://flagcdn.com/gb.svg" },
+    { name: "Itália", population: 59000000, officialLanguage: "Italiano", currency: "Euro (EUR)", flag: "https://flagcdn.com/it.svg" },
+    { name: "Espanha", population: 47000000, officialLanguage: "Espanhol", currency: "Euro (EUR)", flag: "https://flagcdn.com/es.svg" },
   ],
   Ásia: [
-    { name: "Japão", population: 125000000, officialLanguage: "Japonês", currency: "Iene (JPY)" },
-    { name: "China", population: 1400000000, officialLanguage: "Mandarim", currency: "Yuan (CNY)" },
-    { name: "Índia", population: 1400000000, officialLanguage: "Hindi, Inglês", currency: "Rupia (INR)" },
-    { name: "Coreia do Sul", population: 51000000, officialLanguage: "Coreano", currency: "Won (KRW)" },
+    { name: "Japão", population: 125000000, officialLanguage: "Japonês", currency: "Iene (JPY)", flag: "https://flagcdn.com/jp.svg" },
+    { name: "China", population: 1400000000, officialLanguage: "Mandarim", currency: "Yuan (CNY)", flag: "https://flagcdn.com/cn.svg" },
+    { name: "Índia", population: 1400000000, officialLanguage: "Hindi, Inglês", currency: "Rupia (INR)", flag: "https://flagcdn.com/in.svg" },
+    { name: "Coreia do Sul", population: 51000000, officialLanguage: "Coreano", currency: "Won (KRW)", flag: "https://flagcdn.com/kr.svg" },
   ],
   África: [
-    { name: "África do Sul", population: 60000000, officialLanguage: "11 línguas oficiais", currency: "Rand (ZAR)" },
-    { name: "Nigéria", population: 206000000, officialLanguage: "Inglês", currency: "Naira (NGN)" },
-    { name: "Egito", population: 104000000, officialLanguage: "Árabe", currency: "Libra (EGP)" },
+    { name: "África do Sul", population: 60000000, officialLanguage: "11 línguas oficiais", currency: "Rand (ZAR)", flag: "https://flagcdn.com/za.svg" },
+    { name: "Nigéria", population: 206000000, officialLanguage: "Inglês", currency: "Naira (NGN)", flag: "https://flagcdn.com/ng.svg" },
+    { name: "Egito", population: 104000000, officialLanguage: "Árabe", currency: "Libra (EGP)", flag: "https://flagcdn.com/eg.svg" },
   ],
   Oceania: [
-    { name: "Austrália", population: 26000000, officialLanguage: "Inglês", currency: "Dólar (AUD)" },
-    { name: "Nova Zelândia", population: 5100000, officialLanguage: "Inglês, Maori", currency: "Dólar (NZD)" },
+    { name: "Austrália", population: 26000000, officialLanguage: "Inglês", currency: "Dólar (AUD)", flag: "https://flagcdn.com/au.svg" },
+    { name: "Nova Zelândia", population: 5100000, officialLanguage: "Inglês, Maori", currency: "Dólar (NZD)", flag: "https://flagcdn.com/nz.svg" },
   ],
 };
 
@@ -82,7 +82,7 @@ async function main() {
         continue;
       }
       await prisma.country.create({
-        data: { ...c, continentId: created.id },
+        data: { ...c, continentId: created.id, flag: c.flag },
       });
       console.log(`  País criado: ${c.name}`);
     }
