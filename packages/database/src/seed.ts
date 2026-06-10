@@ -66,23 +66,28 @@ async function main() {
   }
 
   for (const cont of continents) {
-    const existing = await prisma.continent.findUnique({ where: { name: cont.name } });
-    if (existing) {
+    let continent = await prisma.continent.findUnique({ where: { name: cont.name } });
+    if (continent) {
       console.log(`Continente "${cont.name}" já existe, pulando.`);
-      continue;
+    } else {
+      continent = await prisma.continent.create({ data: cont });
+      console.log(`Continente criado: ${continent.name}`);
     }
-    const created = await prisma.continent.create({ data: cont });
-    console.log(`Continente criado: ${created.name}`);
 
     const countries = countriesByContinent[cont.name] || [];
     for (const c of countries) {
       const existingCountry = await prisma.country.findUnique({ where: { name: c.name } });
       if (existingCountry) {
-        console.log(`  País "${c.name}" já existe, pulando.`);
+        if (c.flag && !existingCountry.flag) {
+          await prisma.country.update({ where: { id: existingCountry.id }, data: { flag: c.flag } });
+          console.log(`  Bandeira atualizada: ${c.name}`);
+        } else {
+          console.log(`  País "${c.name}" já existe, pulando.`);
+        }
         continue;
       }
       await prisma.country.create({
-        data: { ...c, continentId: created.id, flag: c.flag },
+        data: { ...c, continentId: continent.id, flag: c.flag },
       });
       console.log(`  País criado: ${c.name}`);
     }
