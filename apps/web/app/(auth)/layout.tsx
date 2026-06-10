@@ -10,9 +10,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <>
       <Navbar sidebarOpen={sidebarOpen} onToggleSidebar={() => setSidebarOpen((v) => !v)} />
-      <div className="flex min-h-[calc(100vh-3.5rem)]">
+      <div className="flex h-[calc(100vh-3.5rem)]">
         <Sidebar open={sidebarOpen} />
-        <main className="flex-1 overflow-auto p-6">{children}</main>
+        <main className="flex-1 overflow-y-auto p-6">{children}</main>
       </div>
     </>
   );
