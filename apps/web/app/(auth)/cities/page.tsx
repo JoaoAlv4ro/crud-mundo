@@ -28,6 +28,7 @@ async function fetchWeather(lat: number, lon: number): Promise<Weather> {
   if (res?.main && res?.weather?.[0]) {
     return { temp: res.main.temp, icon: res.weather[0].icon, description: res.weather[0].description };
   }
+  if (res?.error) console.warn("Weather error:", res.error);
   return null;
 }
 
@@ -262,7 +263,7 @@ export default function CitiesPage() {
               ) : (
                 <div className="mt-3 flex items-center gap-2 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-400">
                   <CloudSun size={14} />
-                  Configure OPENWEATHER_API_KEY
+                  Clima indisponível
                 </div>
               )}
             </Card>

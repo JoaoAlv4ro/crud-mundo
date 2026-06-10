@@ -32,11 +32,14 @@ router.get("/weather", async (req, res) => {
       return;
     }
 
-    const response = await fetch(
-      `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric&lang=pt_br`
-    );
+    const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric&lang=pt_br`;
+    const response = await fetch(url);
     if (!response.ok) {
-      res.status(response.status).json({ error: "Erro ao consultar clima" });
+      const errorBody = await response.json().catch(() => ({}));
+      logger.warn({ status: response.status, body: errorBody }, "weather api error");
+      res.status(response.status).json({
+        error: `Erro ao consultar clima: ${errorBody.message || response.statusText}`,
+      });
       return;
     }
     const data = await response.json();
