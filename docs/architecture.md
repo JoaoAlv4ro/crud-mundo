@@ -53,6 +53,16 @@ Browser
         └── Pino logger
 ```
 
+## Data Model
+
+```
+Continent (1) ──── (N) Country (1) ──── (N) City
+```
+
+- **Continent**: id, name (unique), description
+- **Country**: id, name (unique), population, officialLanguage, currency, continentId (FK)
+- **City**: id, name, population, latitude, longitude, countryId (FK) — unique constraint on [name, countryId]
+
 ## Auth Flow
 
 1. User registers (`POST /api/auth/register`)
@@ -63,6 +73,19 @@ Browser
 6. Login/register pages redirect to `/dashboard` if already authenticated
 7. Logout clears token and redirects to `/login`
 
+## External APIs
+
+| API | Endpoint | Purpose |
+|-----|----------|---------|
+| REST Countries | `GET /api/external/countries/:name` | Country info, flag, map, currencies, languages |
+| OpenWeatherMap | `GET /api/external/weather?lat=&lon=` | Current weather data with temperature, humidity, wind |
+
+## Feature: Clima nas Cidades
+
+Na listagem de cidades, ao carregar a página, cada cidade busca o clima atual via `GET /api/external/weather?lat={lat}&lon={lon}` usando as coordenadas cadastradas. O resultado é exibido como um badge com ícone + temperatura.
+
+Requires `OPENWEATHER_API_KEY` configurada no `.env`.
+
 ## Pages
 
 | Route | Auth | Description |
@@ -70,7 +93,17 @@ Browser
 | `/` | No | Landing page with Entrar / Cadastrar links |
 | `/login` | No (redirects if logged in) | Email + password form |
 | `/register` | No (redirects if logged in) | Name + email + password + confirm form |
-| `/dashboard` | Yes | User profile card, logout with confirmation dialog |
+| `/dashboard` | Yes | Dashboard com estatísticas e links de navegação |
+| `/continents` | Yes | CRUD de continentes (listagem em grid + dialog form) |
+| `/countries` | Yes | CRUD de países com filtro por continente, paginação e botão Importar da REST Countries |
+| `/cities` | Yes | CRUD de cidades com filtro por continente/país, paginação e exibição do clima |
+
+## Layout
+
+Páginas autenticadas usam o layout `(auth)` que inclui:
+- **Navbar** fixa no topo com toggle da sidebar + avatar do usuário com dropdown
+- **Sidebar** colapsável à esquerda com links para Continentes, Países, Cidades
+- Área de conteúdo principal
 
 ## Environment
 
