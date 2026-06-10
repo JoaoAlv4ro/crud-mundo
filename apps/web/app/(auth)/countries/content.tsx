@@ -200,9 +200,9 @@ export default function CountriesContent() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {countries.map((c) => (
-            <Card key={c.id} onClick={() => router.push(`/cities?countryId=${c.id}`)}>
+            <Card key={c.id}>
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 cursor-pointer" onClick={() => router.push(`/cities?countryId=${c.id}`)}>
                   <div className="flex items-center gap-2">
                     <p className="truncate font-semibold text-gray-900">{c.name}</p>
                     <span className="shrink-0 rounded bg-blue-50 px-2 py-0.5 text-xs text-blue-600">{c.continent.name}</span>
@@ -217,7 +217,7 @@ export default function CountriesContent() {
 
                 <DropdownMenu.Root>
                   <DropdownMenu.Trigger asChild>
-                    <button onClick={(e) => e.stopPropagation()} className="cursor-pointer rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
+                    <button className="cursor-pointer rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
                       <MoreHorizontal size={18} />
                     </button>
                   </DropdownMenu.Trigger>

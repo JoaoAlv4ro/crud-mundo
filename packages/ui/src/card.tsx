@@ -5,16 +5,13 @@ function cn(...classes: (string | undefined | null | false)[]) {
 type CardProps = {
   children: React.ReactNode;
   className?: string;
-  onClick?: () => void;
 };
 
-export function Card({ children, className, onClick }: CardProps) {
+export function Card({ children, className }: CardProps) {
   return (
     <div
-      onClick={onClick}
       className={cn(
         "rounded-xl border border-gray-200 bg-white p-6 shadow-sm",
-        onClick && "cursor-pointer transition-shadow hover:shadow-md",
         className,
       )}
     >
