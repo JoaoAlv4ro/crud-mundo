@@ -1,25 +1,92 @@
 import { prisma } from "./index";
 import bcrypt from "bcryptjs";
 
-async function main() {
-  const email = "admin@email.com";
+const continents = [
+  { name: "América do Sul", description: "América do Sul é um continente que compreende a porção meridional da América." },
+  { name: "América do Norte", description: "América do Norte é um subcontinente que compreende a porção setentrional do continente americano." },
+  { name: "Europa", description: "Europa é um dos seis continentes do mundo, compreendendo a península ocidental da Eurásia." },
+  { name: "Ásia", description: "Ásia é o maior dos continentes, tanto em área quanto em população." },
+  { name: "África", description: "África é o terceiro continente mais extenso, depois da Ásia e da América." },
+  { name: "Oceania", description: "Oceania é um continente que compreende a Austrália e ilhas do Oceano Pacífico." },
+  { name: "Antártida", description: "Antártida é o continente mais frio, mais seco e mais ventoso da Terra." },
+];
 
-  const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) {
-    console.log("Admin já existe, pulando seed.");
-    return;
+const countriesByContinent: Record<string, { name: string; population: number; officialLanguage: string; currency: string }[]> = {
+  "América do Sul": [
+    { name: "Brasil", population: 214000000, officialLanguage: "Português", currency: "Real (BRL)" },
+    { name: "Argentina", population: 45800000, officialLanguage: "Espanhol", currency: "Peso (ARS)" },
+    { name: "Chile", population: 19600000, officialLanguage: "Espanhol", currency: "Peso (CLP)" },
+    { name: "Colômbia", population: 52000000, officialLanguage: "Espanhol", currency: "Peso (COP)" },
+    { name: "Peru", population: 34000000, officialLanguage: "Espanhol", currency: "Sol (PEN)" },
+  ],
+  "América do Norte": [
+    { name: "Estados Unidos", population: 331000000, officialLanguage: "Inglês", currency: "Dólar (USD)" },
+    { name: "Canadá", population: 38000000, officialLanguage: "Inglês, Francês", currency: "Dólar (CAD)" },
+    { name: "México", population: 128000000, officialLanguage: "Espanhol", currency: "Peso (MXN)" },
+  ],
+  Europa: [
+    { name: "Alemanha", population: 83000000, officialLanguage: "Alemão", currency: "Euro (EUR)" },
+    { name: "França", population: 67000000, officialLanguage: "Francês", currency: "Euro (EUR)" },
+    { name: "Reino Unido", population: 67000000, officialLanguage: "Inglês", currency: "Libra (GBP)" },
+    { name: "Itália", population: 59000000, officialLanguage: "Italiano", currency: "Euro (EUR)" },
+    { name: "Espanha", population: 47000000, officialLanguage: "Espanhol", currency: "Euro (EUR)" },
+  ],
+  Ásia: [
+    { name: "Japão", population: 125000000, officialLanguage: "Japonês", currency: "Iene (JPY)" },
+    { name: "China", population: 1400000000, officialLanguage: "Mandarim", currency: "Yuan (CNY)" },
+    { name: "Índia", population: 1400000000, officialLanguage: "Hindi, Inglês", currency: "Rupia (INR)" },
+    { name: "Coreia do Sul", population: 51000000, officialLanguage: "Coreano", currency: "Won (KRW)" },
+  ],
+  África: [
+    { name: "África do Sul", population: 60000000, officialLanguage: "11 línguas oficiais", currency: "Rand (ZAR)" },
+    { name: "Nigéria", population: 206000000, officialLanguage: "Inglês", currency: "Naira (NGN)" },
+    { name: "Egito", population: 104000000, officialLanguage: "Árabe", currency: "Libra (EGP)" },
+  ],
+  Oceania: [
+    { name: "Austrália", population: 26000000, officialLanguage: "Inglês", currency: "Dólar (AUD)" },
+    { name: "Nova Zelândia", population: 5100000, officialLanguage: "Inglês, Maori", currency: "Dólar (NZD)" },
+  ],
+};
+
+async function main() {
+  const adminEmail = "admin@email.com";
+  const existingAdmin = await prisma.user.findUnique({ where: { email: adminEmail } });
+  if (!existingAdmin) {
+    await prisma.user.create({
+      data: {
+        name: "Admin",
+        email: adminEmail,
+        password: await bcrypt.hash("123456", 10),
+        role: "ADMIN",
+      },
+    });
+    console.log("Admin criado: admin@email.com / 123456");
+  } else {
+    console.log("Admin já existe, pulando.");
   }
 
-  await prisma.user.create({
-    data: {
-      name: "Admin",
-      email,
-      password: await bcrypt.hash("123456", 10),
-      role: "ADMIN",
-    },
-  });
+  for (const cont of continents) {
+    const existing = await prisma.continent.findUnique({ where: { name: cont.name } });
+    if (existing) {
+      console.log(`Continente "${cont.name}" já existe, pulando.`);
+      continue;
+    }
+    const created = await prisma.continent.create({ data: cont });
+    console.log(`Continente criado: ${created.name}`);
 
-  console.log("Admin criado: admin@email.com / 123456");
+    const countries = countriesByContinent[cont.name] || [];
+    for (const c of countries) {
+      const existingCountry = await prisma.country.findUnique({ where: { name: c.name } });
+      if (existingCountry) {
+        console.log(`  País "${c.name}" já existe, pulando.`);
+        continue;
+      }
+      await prisma.country.create({
+        data: { ...c, continentId: created.id },
+      });
+      console.log(`  País criado: ${c.name}`);
+    }
+  }
 }
 
 main().finally(() => prisma.$disconnect());

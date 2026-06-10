@@ -25,5 +25,9 @@ export async function apiFetch(path: string, options?: ApiFetchOptions) {
         return;
     }
 
-    return res.json();
+    try {
+        return await res.json();
+    } catch {
+        return undefined;
+    }
 }
