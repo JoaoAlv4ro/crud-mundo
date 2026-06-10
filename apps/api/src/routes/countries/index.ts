@@ -19,7 +19,10 @@ router.get("/", async (req, res) => {
     const [countries, total] = await Promise.all([
       prisma.country.findMany({
         where,
-        include: { continent: { select: { id: true, name: true } } },
+        include: {
+          continent: { select: { id: true, name: true } },
+          _count: { select: { cities: true } },
+        },
         orderBy: { name: "asc" },
         skip,
         take: limit,
