@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { Plus, Loader2, MapPin, Download, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
@@ -22,6 +22,7 @@ type Country = {
 };
 
 export default function CountriesContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [countries, setCountries] = useState<Country[]>([]);
   const [continents, setContinents] = useState<Continent[]>([]);
@@ -194,7 +195,7 @@ export default function CountriesContent() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {countries.map((c) => (
-            <Card key={c.id}>
+            <Card key={c.id} onClick={() => router.push(`/cities?countryId=${c.id}`)}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
@@ -211,7 +212,7 @@ export default function CountriesContent() {
 
                 <DropdownMenu.Root>
                   <DropdownMenu.Trigger asChild>
-                    <button className="cursor-pointer rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
+                    <button onClick={(e) => e.stopPropagation()} className="cursor-pointer rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
                       <MoreHorizontal size={18} />
                     </button>
                   </DropdownMenu.Trigger>
