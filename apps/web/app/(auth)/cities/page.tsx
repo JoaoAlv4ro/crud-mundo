@@ -13,7 +13,7 @@ import { apiFetch } from "@/lib/api";
 
 type Continent = { id: string; name: string };
 type Country = { id: string; name: string };
-type Weather = { temp: number; icon: string; description: string } | null;
+type Weather = { temp: number; icon: string; description: string } | { error: string } | null;
 
 type City = {
   id: string; name: string; population: number;
@@ -28,7 +28,7 @@ async function fetchWeather(lat: number, lon: number): Promise<Weather> {
   if (res?.main && res?.weather?.[0]) {
     return { temp: res.main.temp, icon: res.weather[0].icon, description: res.weather[0].description };
   }
-  if (res?.error) console.warn("Weather error:", res.error);
+  if (res?.error) return { error: res.error };
   return null;
 }
 
@@ -252,13 +252,18 @@ export default function CitiesPage() {
                 </DropdownMenu.Root>
               </div>
 
-              {c.weather ? (
+              {c.weather && "temp" in c.weather ? (
                 <div className="mt-3 flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-sm">
                   <img src={`https://openweathermap.org/img/wn/${c.weather.icon}.png`} alt="" className="size-8" />
                   <div>
                     <p className="font-medium text-blue-700">{Math.round(c.weather.temp)}°C</p>
                     <p className="text-xs text-blue-500 capitalize">{c.weather.description}</p>
                   </div>
+                </div>
+              ) : "error" in (c.weather || {}) ? (
+                <div className="mt-3 flex items-center gap-2 rounded-lg bg-yellow-50 px-3 py-2 text-xs text-yellow-600" title={(c.weather as any)?.error}>
+                  <CloudSun size={14} />
+                  {(c.weather as any)?.error}
                 </div>
               ) : (
                 <div className="mt-3 flex items-center gap-2 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-400">
