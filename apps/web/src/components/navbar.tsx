@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Home, LogOut, Mail, Shield, Loader2 } from "lucide-react";
+import { PanelLeftClose, PanelLeft, LogOut, Mail, Shield, Loader2 } from "lucide-react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
@@ -24,7 +24,12 @@ function getInitials(name: string) {
   return (first[0] ?? "") + (last[0] ?? "").toUpperCase();
 }
 
-export function Navbar() {
+type NavbarProps = {
+  sidebarOpen: boolean;
+  onToggleSidebar: () => void;
+};
+
+export function Navbar({ sidebarOpen, onToggleSidebar }: NavbarProps) {
   const router = useRouter();
   const [user, setUser] = useState<UserData | null>(null);
   const [open, setOpen] = useState(false);
@@ -43,14 +48,21 @@ export function Navbar() {
 
   return (
     <nav className="sticky top-0 z-30 border-b border-gray-200 bg-white/80 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-        <Link
-          href="/dashboard"
-          className="flex items-center gap-2 text-sm font-semibold text-gray-900 hover:text-blue-600 transition-colors"
-        >
-          <Home size={18} />
-          Home
-        </Link>
+      <div className="flex h-14 items-center justify-between px-4">
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onToggleSidebar}
+            className="cursor-pointer rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"
+          >
+            {sidebarOpen ? <PanelLeftClose size={20} /> : <PanelLeft size={20} />}
+          </button>
+          <Link
+            href="/dashboard"
+            className="flex items-center gap-2 text-sm font-semibold text-gray-900 hover:text-blue-600 transition-colors"
+          >
+            Home
+          </Link>
+        </div>
 
         {user ? (
           <DropdownMenu.Root open={open} onOpenChange={setOpen}>
