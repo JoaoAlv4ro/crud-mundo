@@ -54,7 +54,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
+    <div className="flex items-start justify-center pt-8">
       <Card className="w-full max-w-md">
         <div className="space-y-6">
           <div className="text-center">
