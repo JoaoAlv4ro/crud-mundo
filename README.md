@@ -3,7 +3,7 @@
 Aplicação web full-stack para gerenciamento de dados geográficos (continentes, países e cidades).
 
 ## Vídeo de Demonstração
-[![Vídeo Demo](https://img.youtube.com/vi/J42hbUBuZek/0.jpg)](https://youtu.be/J42hbUBuZek)
+[![Vídeo Demo](./docs/vidThumb.png)](https://youtu.be/J42hbUBuZek)
 
 ## Stack
 
