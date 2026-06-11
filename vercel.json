@@ -1,7 +1,6 @@
 {
-  "rootDirectory": "apps/web",
-  "installCommand": "cd ../.. && npm install",
-  "buildCommand": "cd ../.. && npx prisma generate --schema=packages/database/prisma/schema.prisma && npx turbo build --filter=web...",
+  "installCommand": "npm install",
+  "buildCommand": "npx prisma generate --schema=packages/database/prisma/schema.prisma && npx turbo build --filter=web...",
   "framework": "nextjs",
-  "outputDirectory": ".next"
+  "outputDirectory": "apps/web/.next"
 }
