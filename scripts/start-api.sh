@@ -8,4 +8,4 @@ echo "Running seed..."
 npx tsx packages/database/src/seed.ts
 
 echo "Starting API server..."
-exec node apps/api/dist/index.js
+exec npx tsx apps/api/src/index.ts
